@@ -10,3 +10,27 @@ Intervention Engine can calculate risks for patients on the client side in Ember
 * The solution should attempt to use only the FHIR specification
 * Must allow for sorting and limiting of results
 * Must allow for maximum, minimum or exact risk levels
+
+# Approach
+
+DSTU2 FHIR has an [Advanced Search](http://hl7-fhir.github.io/search.html#2.1.1.6) capability. This provides a way for servers to allow different types of searches. We can leverage this to implement the risk calculation.
+
+As we nail down the implementation, and move IE to DSTU2, we can describe this in an [OperationDefinition](http://hl7-fhir.github.io/operationdefinition.html).
+
+# Example
+
+    http://intervention-engine.org/Patient?_query=risk&medications=count&medicationsWeight=2&conditions=count&conditionsWeight=1&min=5
+
+# Details
+
+* category=value
+    * Categories - medications, conditions, encounters, etc.
+    * Value - count, presence, value
+        * Count - a simple count whatever is in the category
+        * Presence - if there is anything in the category, it will be the full weight of the category
+        * Value - A value provided by the category itself. For example: the category may be a score of some sort
+* categoryWeight=number - The weight to assign the category.
+* min=number - The minimum risk score a patient must have to be returned
+* level=number - The exact risk score that a patient must have to be returned
+* limit=number - Maximum number of patients to return
+ 
