@@ -19,17 +19,17 @@ As we nail down the implementation, and move IE to DSTU2, we can describe this i
 
 # Example
 
-    http://intervention-engine.org/Patient?_query=risk&medications=count&medicationsWeight=2&conditions=count&conditionsWeight=1&min=5
+    http://intervention-engine.org/Patient?_query=risk&MedicationStatement=count&MedicationStatementWeight=2&Condition=count&ConditionWeight=1&min=5
 
 # Details
 
 * category=value
-    * Categories - medications, conditions, encounters, etc.
+    * Categories - MedicatonStatement, Condition, Encounter, etc.
     * Value - count, presence, value
         * Count - a simple count whatever is in the category
         * Presence - if there is anything in the category, it will be the full weight of the category
         * Value - A value provided by the category itself. For example: the category may be a score of some sort
-* categoryWeight=number - The weight to assign the category.
+* CategoryWeight=number - The weight to assign the category.
 * min=number - The minimum risk score a patient must have to be returned
 * level=number - The exact risk score that a patient must have to be returned
 * limit=number - Maximum number of patients to return
