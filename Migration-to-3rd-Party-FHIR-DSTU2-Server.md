@@ -47,3 +47,11 @@ The IE server provides a custom endpoint that returns server-side risk scores fo
 
 1. Create a custom operation described by a FHIR DSTU2 [OperationDefinition](http://www.hl7.org/implement/standards/fhir/2015May/operationdefinition.html) resource.  This will require custom code in the FHIR server.  This may also require profiling [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) to store wheel definitions.
 2. [PROPOSED APPROACH] Create a microservice that can calculate custom risk models against patient data on a FHIR server.  This microservice will store the calculations back to the FHIR server using the FHIR DSTU2 [RiskAssessment](http://www.hl7.org/implement/standards/fhir/2015May/riskassessment.html) resource.  Calculations can be done in batch and/or as a response to a notification.  The wheel can be stored in a profile of [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) -- which can be supported by the target FHIR server or by a mini-FHIR-server that supports just that profile.
+
+### Authentication
+
+The IE server will support authentication on the backend, storing user data and providing session tokens to ember-simple-auth on the frontend. According to the FHIR spec: "A production FHIR system will need some kind of security sub-system that administers users, user authentication and user-authorization. Where this sub-system fits into the deployment architecture is a matter for system design." The following are potential approaches:
+
+1. Use an external authorization mechanism (OAuth2, OpenID Connect)
+2. Add authentication functionality to the proposed custom server for Patient Lists and InstaCounts solution 3.
+
