@@ -25,7 +25,7 @@ The UI queries the server for notification counts (using a custom URL path).  A 
 3. Create our own server that can accept a notification count request and query the back-end database.  This would tie us to a specific database (and by extension, FHIR server).
 4. The FHIR specification does not specify any behavior for the HTTP HEAD method, but it might be possible that a 3rd party implementation supports HEAD to return metadata of search results (like a count).  This, however, would likely require a search query per patient.
 
-### Populations and InstaCounts
+### Patient Lists and InstaCounts
 
 The UI queries the server for patient lists and instacounts based on population criteria.  It uses the FHIR DSTU1 Query resource and is backed by a custom _Fact_ collection in Mongo DB.  The Query resource has been deprecated and _facts_ are not a feature of FHIR (that sounds like I am making an accusation, doesn't it?).  The following are potential solutions:
 
@@ -33,3 +33,10 @@ The UI queries the server for patient lists and instacounts based on population 
 2. Create custom operations described by a FHIR DSTU2 [OperationDefinition](http://www.hl7.org/implement/standards/fhir/2015May/operationdefinition.html) resource.  This will require custom code in the FHIR server.
 3. Create a custom server with endpoints that contruct and execute complex FHIR queries to get the data necessary and perform calculations.  This is similar to option #1, but keeps complexity out of the client.
 4. Create a custom server with endpoints that query the backend database to get patients and calculations.  This is the most efficient, but also ties us in the most to a specific database and FHIR server implementation.
+
+### Filters
+
+The IE server currently stores named filters corresponding to populations that have been built (I think).  To be 100% honest, I'm not sure exactly what they are or how they're used-- but they look to be tied to some aspects of UI as well.  Some potential solutions:
+
+1. Profile FHIR DSTU2 [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) to support the storage and retrieval of filters.  This will require custom work in the FHIR server or our own mini-FHIR-server to serve up just that profile.
+2. Treat this strictly as a server-side UI component that should be supported by our own custom non-FHIR server.
