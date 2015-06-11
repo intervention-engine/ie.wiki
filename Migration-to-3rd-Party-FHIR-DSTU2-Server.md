@@ -40,3 +40,10 @@ The IE server currently stores named filters corresponding to populations that h
 
 1. Profile FHIR DSTU2 [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) to support the storage and retrieval of filters.  This will require custom work in the FHIR server or our own mini-FHIR-server to serve up just that profile.
 2. Treat this strictly as a server-side UI component that should be supported by our own custom non-FHIR server.
+
+### Server-Side Risk
+
+The IE server provides a custom endpoint that returns server-side risk scores for all patients.  The FHIR specification supports Risk Assessment storage, but not calculation.  The following are the potential approaches:
+
+1. Create a custom operation described by a FHIR DSTU2 [OperationDefinition](http://www.hl7.org/implement/standards/fhir/2015May/operationdefinition.html) resource.  This will require custom code in the FHIR server.  This may also require profiling [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) to store wheel definitions.
+2. [PROPOSED APPROACH] Create a microservice that can calculate custom risk models against patient data on a FHIR server.  This microservice will store the calculations back to the FHIR server using the FHIR DSTU2 [RiskAssessment](http://www.hl7.org/implement/standards/fhir/2015May/riskassessment.html) resource.  Calculations can be done in batch and/or as a response to a notification.  The wheel can be stored in a profile of [Basic](http://www.hl7.org/implement/standards/fhir/2015May/basic.html) -- which can be supported by the target FHIR server or by a mini-FHIR-server that supports just that profile.
