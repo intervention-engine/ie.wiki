@@ -21,6 +21,15 @@ IE provides notifications for certain events, such as inpatient admissions, ER v
 The UI queries the server for notification counts (using a custom URL path).  A vanilla FHIR server will obviously not support this custom query.  The following are potential solutions:
 
 1. Query for the notifications and count them client-side.  This is not the most efficient mechanism, but it would work.  We could try to reduce payload by passing the [_summary](http://www.hl7.org/implement/standards/fhir/2015May/search.html#2.1.1.4.7) flag into the search.
-2. Add a custom handler to the chosen FHIR server, if it supports it.  This would tie us to a specific server implementation.
+2. Create a custom operation described by a FHIR DSTU2 [OperationDefinition](http://www.hl7.org/implement/standards/fhir/2015May/operationdefinition.html) resource.  This will require custom code in the FHIR server.
 3. Create our own server that can accept a notification count request and query the back-end database.  This would tie us to a specific database (and by extension, FHIR server).
 4. The FHIR specification does not specify any behavior for the HTTP HEAD method, but it might be possible that a 3rd party implementation supports HEAD to return metadata of search results (like a count).  This, however, would likely require a search query per patient.
+
+### Populations and InstaCounts
+
+The UI queries the server for patient lists and instacounts based on population criteria.  It uses the FHIR DSTU1 Query resource and is backed by a custom _Fact_ collection in Mongo DB.  The Query resource has been deprecated and _facts_ are not a feature of FHIR (that sounds like I am making an accusation, doesn't it?).  The following are potential solutions:
+
+1. Construct and execute complex FHIR searches to get the data necessary and perform calculations client-side.  This is likely ugly and inefficient, but it would work w/ vanilla FHIR servers.  It also doesn't support re-use in other clients / apps.
+2. Create custom operations described by a FHIR DSTU2 [OperationDefinition](http://www.hl7.org/implement/standards/fhir/2015May/operationdefinition.html) resource.  This will require custom code in the FHIR server.
+3. Create a custom server with endpoints that contruct and execute complex FHIR queries to get the data necessary and perform calculations.  This is similar to option #1, but keeps complexity out of the client.
+4. Create a custom server with endpoints that query the backend database to get patients and calculations.  This is the most efficient, but also ties us in the most to a specific database and FHIR server implementation.
