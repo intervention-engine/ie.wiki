@@ -54,4 +54,4 @@ The IE server will support authentication on the backend, storing user data and 
 
 1. Use an external authorization mechanism (OAuth2, OpenID Connect)
 2. Add authentication functionality to the proposed custom server for Patient Lists and InstaCounts solution 3.
-
+3. Create a microservice to handle authentication (this would worry me, too many microservices feels like fragmenting the project)
