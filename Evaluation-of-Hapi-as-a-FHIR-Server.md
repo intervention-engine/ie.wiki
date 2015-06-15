@@ -13,3 +13,9 @@ Hapi interacts with the relational database using JPA. For the search facet tabl
 ## Pros
 
 Hapi has very good support for the FHIR specification. Per the Crucible tests, it is one of the best servers as defined by compliance to the FHIR specification. It has support for chained queries, which can be useful when trying to do complex queries with plain FHIR.
+
+## Cons
+
+While the FHIR search capabilities of FHIR are present, they appear to have some issues that would impede use in Intervention Engine.
+
+The first issue has to do with performance. Based on my reading of the Hapi source code, it appears that when searching, each criteria for a search is executed somewhat independently. The initial search criteria is applied to the search facet table. This returns a list of candidate resource ids. The next search criteria is then applied with an IN query scoping down the list of potential resources. This repeats until the search criteria have all been accounted for. This slows queries where there are multiple criteria. It may also be unworkable in a large database, where thousands or millions of resource IDs may be returned.
