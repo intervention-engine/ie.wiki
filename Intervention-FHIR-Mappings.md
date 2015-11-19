@@ -1,6 +1,3 @@
-Intervention FHIR Mappings
-==========================
-
 In HL7 [FHIR](http://hl7.org/fhir/DSTU2/), the [Order](http://hl7.org/fhir/DSTU2/order.html) resource "describes a request that an action be performed." The specification further clarifies that orders "require real world actions by one or more humans." As such, it is likely the best representation of planned interventions (as opposed to using specific order resources directly). See the specification for more details.
 
 Order resources contain a reference to the more specific order that is being requested. As such, storing an intervention will actually require *two* resources to be stored: (1) The `Order` resource, and (2) the more specific resource described by the order. There are two approaches to doing this:
