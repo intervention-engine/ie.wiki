@@ -1,7 +1,7 @@
 Requirements
 ============
 
-_NOTE: This document should be updated to reflect using `Observation` rather than `RiskAssessment`._
+*NOTE: As discussed [elsewhere](https://github.com/intervention-engine/ie/wiki/Representing-Risk-Scores:-RiskAssessment-vs.-Observation) risk assessments are represented using the FHIR `Observation` resource in Intervention Engine.*
 
 There are two aspects of Risk Assessments that require some special attention:
 
@@ -10,27 +10,33 @@ There are two aspects of Risk Assessments that require some special attention:
 
 In order to support the risk trend graph, we will have a history of risk assessment scores -- but many other aspects of the UI are only concerned with the most recent risk assessment score *for each risk assessment type* for each patient. FHIR doesn't allow for filtering or pulling this data in an efficient way.
 
+There are several possible approaches, listed below. Of these, the first and second seem the most promising. The third is near enough to the second, that we probably should discount it. The last two seem to be too much effort for the value we would receive (IMO).
+
 Use MOST_RECENT Tag
 ===================
 
-Maintain the data such that the most recent RiskAssessment of a given type has the "MOST_RECENT" tag applied to it. This can be done via notifications: whenever an RA is added or updated, query all similar RA's (same patient and same method) remove the "MOST_RECENT" tag from the previously most recent and apply it to the new most recent.
+FHIR supports the notion of tags. For this approach, we will use tags to mark the most recent risk assessment of each type (for each patient). FHIR tags are `Coding`s, so they require a `system` and a `code`. Intervention Engine tags for *most recent risk assessments* should use the system `http://interventionengine.org/tag` and code `MOST_RECENT`.
 
-**To Filter by Score:** Query RiskAssessment by patient, MOST_RECENT tag, method, and risk score
+Tagging can be done via notifications: whenever an RA is added or updated, query all similar RA's (same patient and same assessment type), remove the `MOST_RECENT` tag from the previously most recent and apply it to the new most recent.
 
-**To Sort and Page Patients:** Query RiskAssessment by MOST_RECENT tag, `_include` patient, and sort by risk score
+**To Filter by Score:**
 
-| Pros                                       | Cons                         |
-|--------------------------------------------|------------------------------|
-| Uses vanilla FHIR                          | Data maintenance burden      |
-| Straight-forward to understand / implement | Potential performance issues |
-| Can filter on risk score                   |                              |
+Query `Observation` by `patient`, `code` (representing the assessment type), `_tag=http://interventionengine.org/tag|MOST_RECENT`, and `value-quantity` (representing the score).
 
-Pro or Con: Can sort patients by risk scores, but... need to search on RiskAssessment with `_include` of Patient
+**To Sort and Page Patients by Risk Score:**
 
-Create a Special FHIR _query or Operation
-=========================================
+Ideally, we could query on `Patient` and somehow sort by the most recent risk assessment, but FHIR does not provide a reasonable way to do this. Instead we must query by `Observation` and pull in the patients. Query `Observation` by `code` (representing the assessment type), `_tag=http://interventionengine.org/tag|MOST_RECENT`, `_include=Observation:patient`, and sort by `value-quantity`. *NOTE: This will exclude patients who do not have a record of the requested risk assessment.*
 
-Create a very customized behavior as either a special `_query` or a FHIR operation. It can return a list of patients with the most recent of each RiskAssessment method. It -- or another `_query` / operation -- can also filter on the most recent risk assessment scores.
+| Pros                                       | Cons                                             |
+|--------------------------------------------|--------------------------------------------------|
+| Uses vanilla FHIR                          | Data maintenance burden                          |
+| Straight-forward to understand / implement | Potential performance issues                     |
+| Can filter and sort on risk score          | Excludes patients without risk assessment scores |
+
+Create a Special FHIR \_query or Operation
+==========================================
+
+Create a very customized behavior as either a special `_query` or a FHIR operation. It can return a list of patients with the most recent of each risk assessment type. It -- or another `_query` / operation -- can also filter on the most recent risk assessment scores.
 
 | Pros                                                   | Cons                          |
 |--------------------------------------------------------|-------------------------------|
@@ -40,9 +46,9 @@ Create a very customized behavior as either a special `_query` or a FHIR operati
 
 Pro or Con: If it uses only FHIR queries underneath, it still works against vanilla FHIR servers, BUT likely has performance issues.
 
-**To Filter by Score:** TBD
+**To Filter by Score:** TBD if this approach is chosen
 
-**To Sort and Page Patients:** TBD
+**To Sort and Page Patients:** TBD if this approach is chosen
 
 Create a Special IE Controller
 ==============================
@@ -58,52 +64,46 @@ Similar to above, but rather than a FHIR `_query` / operation, just do an IE con
 
 Pro or Con: If it uses only FHIR queries underneath, it still works against vanilla FHIR servers, BUT likely has performance issues.
 
-**To Filter by Score:** TBD
+**To Filter by Score:** TBD if this approach is chosen
 
-**To Sort and Page Patients:** TBD
+**To Sort and Page Patients:** TBD if this approach is chosen
 
-Introduce _revinclude:query
-===========================
+Introduce \_revinclude:query
+============================
 
-This allows a `_revinclude` to be further refined with other search parameters. By refining with`_sort`, `_count`, and `method`, we can get back just the most recent RiskAssessment of a certain method (e.g., Stroke).
+This allows a `_revinclude` to be further refined with other search parameters. By refining with`_sort`, `_count`, and `code`, we can get back just the most recent `Observation` of a certain risk assessment type (e.g., Stroke).
 
 Example:
 
-```
-http://localhost:3001/Patient?_revinclude:query=RiskAssessment:subject:_sort:desc=date%26_count=1%26method=http://interventionengine.org/risk-assessments|CHADS
-```
+http://localhost:3001/Patient?_revinclude:query=Observation:patient|_sort:desc=date%26_count=1%26code=http://interventionengine.org/risk-assessment|CHADS
 
-| Pros                     | Cons                                           |
-|--------------------------|------------------------------------------------|
-| Flexible                 | **Can't sort patients by risk (paging issue)** |
-| General                  | **Can't filter on most recent risk score**     |
-| Might get into FHIR spec | Outside FHIR spec                              |
-|                          | Limited to one method at a time                |
-|                          | Need to escape sub-query                       |
+| Pros                     | Cons                                               |
+|--------------------------|----------------------------------------------------|
+| Flexible                 | Only viable in combination with `MOST_RECENT` tags |
+| General                  | Outside FHIR spec                                  |
+| Might get into FHIR spec | Limited to one method at a time                    |
+|                          | Need to escape sub-query                           |
 
-**To Filter by Score:** *Not possible, since filtering by score would possibly eliminate the most recent assessment from the results, erroneously returning a stale risk assessment.*
+**To Filter by Score:** *Only possible if we also incorporated the `MOST_RECENT` tag into the _revinclude query.*
 
-**To Sort and Page Patients:** *Not possible. If searching on Patient with `_revinclude`, no way to sort on the score. If searching on RiskAssessment with _include, no way to identify the most recent.*
+**To Sort and Page Patients:** *Only possible if we invented some mechanism to sort by a _revincluded object. Otherwise we'd have to take the approach noted in the section on tagging most recent observations.*
 
-Introduce _revinclude:refine
-============================
+Introduce \_revinclude:refine
+=============================
 
 This is similar to the approach above, but splits into multiple query params to avoid needing to URL-encode the whole sub-query
 
 Example:
 
-```
-http://localhost:3001/Patient?_revinclude=RiskAssessment:subject&_revinclude:refine=RiskAssessment:subject:_sort:desc=date&_revinclude:refine=RiskAssessment:subject:_count=1&_revinclude:refine=RiskAssessment:subject:method=http://interventionengine.org/risk-assessments|CHADS
-```
+http://localhost:3001/Patient?_revinclude=Observation:patient&_revinclude:refine=Observation:patient|_sort:desc=date&_revinclude:refine=Observation:patient|_count=1&_revinclude:refine=Observation:patient|code=http://interventionengine.org/risk-assessments|CHADS
 
-| Pros                     | Cons                                           |
-|--------------------------|------------------------------------------------|
-| Flexible                 | **Can't sort patients by risk (paging issue)** |
-| General                  | **Can't filter on most recent risk score**     |
-| Might get into FHIR spec | Outside FHIR spec                              |
-|                          | Limited to one method at a time                |
-|                          | Verbose                                        |
+| Pros                     | Cons                                               |
+|--------------------------|----------------------------------------------------|
+| Flexible                 | Only viable in combination with `MOST_RECENT` tags |
+| General                  | Outside FHIR spec                                  |
+| Might get into FHIR spec | Limited to one method at a time                    |
+|                          | Verbose                                            |
 
-**To Filter by Score:** *Not possible, since filtering by score would possibly eliminate the most recent assessment from the results, erroneously returning a stale risk assessment.*
+**To Filter by Score:** *Only possible if we also incorporated the `MOST_RECENT` tag into the _revinclude query.*
 
-**To Sort and Page Patients:** *Not possible. If searching on Patient with `_revinclude`, no way to sort on the score. If searching on RiskAssessment with _include, no way to identify the most recent.*
+**To Sort and Page Patients:** *Only possible if we invented some mechanism to sort by a _revincluded object. Otherwise we'd have to take the approach noted in the section on tagging most recent observations.*
