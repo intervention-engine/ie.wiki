@@ -75,7 +75,7 @@ This allows a `_revinclude` to be further refined with other search parameters. 
 
 Example:
 
-http://localhost:3001/Patient?_revinclude:query=Observation:patient|_sort:desc=date%26_count=1%26code=http://interventionengine.org/risk-assessment|CHADS
+[http://localhost:3001/Patient?_revinclude:query=Observation:patient|_sort:desc=date%26_count=1%26code=http://interventionengine.org/risk-assessment|CHADS](http://localhost:3001/Patient?_revinclude:query=Observation:patient|_sort:desc=date%26_count=1%26code=http://interventionengine.org/risk-assessment|CHADS)
 
 | Pros                     | Cons                                               |
 |--------------------------|----------------------------------------------------|
@@ -95,7 +95,7 @@ This is similar to the approach above, but splits into multiple query params to 
 
 Example:
 
-http://localhost:3001/Patient?_revinclude=Observation:patient&_revinclude:refine=Observation:patient|_sort:desc=date&_revinclude:refine=Observation:patient|_count=1&_revinclude:refine=Observation:patient|code=http://interventionengine.org/risk-assessments|CHADS
+[http://localhost:3001/Patient?_revinclude=Observation:patient&_revinclude:refine=Observation:patient|_sort:desc=date&_revinclude:refine=Observation:patient|_count=1&_revinclude:refine=Observation:patient|code=http://interventionengine.org/risk-assessments|CHADS](http://localhost:3001/Patient?_revinclude=Observation:patient&_revinclude:refine=Observation:patient|_sort:desc=date&_revinclude:refine=Observation:patient|_count=1&_revinclude:refine=Observation:patient|code=http://interventionengine.org/risk-assessments|CHADS)
 
 | Pros                     | Cons                                               |
 |--------------------------|----------------------------------------------------|
