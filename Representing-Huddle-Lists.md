@@ -5,13 +5,13 @@ Intervention Engine will need to support the notion of a huddle list.  A huddle 
 * **Huddle Leader**: A reference to the practitioner, organization, or group leading the huddle.  This is to support multiple care teams.
 * **Huddle Patient Roster**: The list of patients to be discussed.
 * **Huddle Patient Reason**: For each patient in the roster, the reason the patient was added.  Probably a code, but could be text.
-* **Huddle Patient Status**: For each patient in the roster, a flag indicating if the patient was actually discussed during this huddle.
+* **Huddle Patient Review Date**: For each patient in the roster, when the patient was actually discussed for this huddle.
 
 In the future, each patient entry might also contain a reference to the interventions that were decided upon during the huddle, but this is not an initial requirement.
 
 # Approaches
 
-It appears that there are two potential resources that could be used: [Group](http://hl7.org/fhir/DSTU2/group.html) and [List](http://hl7.org/fhir/DSTU2/list.html).  Neither is perfect, however; both would require extensions.
+It appears that there are two potential resources that could be used: [Group](http://hl7.org/fhir/DSTU2/group.html) and [List](http://hl7.org/fhir/DSTU2/list.html).  Neither is perfect, however; both would require extensions.  A third approach would be to create our own `Huddle` resource, but that would limit our interoperability with other FHIR servers.  That said, even the `Group` and `List` approaches likely require extensions, so our interoperability is already somewhat hindered.
 
 # Group
 
@@ -39,12 +39,12 @@ This doesn't cover the following requirements: huddle leader, huddle patient rea
 | Group        | leader | 0..1 | Reference(Group \| Practitioner \| Organization) | _the group leader_ |
 | Group.member | reason | 0..1 | CodeableConcept                                  | _the reason the entity is a member of the group_ |
 
-We should also consider _not_ using `member.period` for the huddle date or `member.inactive` for the flag.  In this case, we should add the following extensions as well:
+We should also consider _not_ using `member.period` for the huddle date or `member.inactive` for the review flag.  In this case, we should add the following extensions as well:
 
 | Extends      | Field     | Card | Type               | Value / Description |
 | ------------ | --------- | ---- | ------------------ | ------------------- |
-| Group        | active[x] | 0..1 | DateTime \| Period | _the date or period the group is active_ |
-| Group.member | reviewed  | 0..1 | boolean            | _flag to indicate that the group member has been reviewed_ |
+| Group        | active[x] | 0..1 | dateTime \| period | _the date or period the group is active_ |
+| Group.member | reviewed  | 0..1 | dateTime           | _when the group member was reviewed_ |
 
 _NOTE: Non-huddle-specific field names were used to encourage flexibility and potential re-use._
 
@@ -66,15 +66,35 @@ The following fields exist on List and would be helpful for representing huddles
 | entry         | 0..* | _represents each member in the list_ |
 | entry.flag    | 0..1 | _a code indicating why the patient was added to the list (requires mode: `changes`)_ |
 | entry.deleted | 0..1 | _could potentially use as flag to indicate the patient has been discussed (requires mode: `changes`)_ |
+| entry.date    | 1..1 | _when the patient was added to the list_ |
 | entry.item    | 1..1 | _reference to patient_ |
 
 If we take a liberal interpretation of all of the property definitions in list, it covers the major requirements (although the _source_ cannot be a Group or Organization).  If we take a more conservative approach, we should consider one or all of the following extensions (but beware that some are _very_ close to existing list properties):
 
 | Extends    | Field     | Card | Type                                             | Value / Description |
 | -----------| --------- | ---- | ------------------------------------------------ | ------------------- |
-| List       | active[x] | 0..1 | DateTime \| Period                               | _the date or period the list is active_ |
+| List       | active[x] | 0..1 | dateTime \| period                               | _the date or period the list is active_ |
 | List       | steward   | 0..1 | Reference(Group \| Practitioner \| Organization) | _the steward responsible for the list_ |
 | List.entry | reason    | 0..1 | CodeableConcept                                  | _the reason the entity is in the list_ |
-| List.entry | reviewed  | 0..1 | boolean                                          | _flag to indicate that the list member has been reviewed_ |
+| List.entry | reviewed  | 0..1 | dateTime                                         | _when the list member was reviewed_ |
 
 _NOTE: Non-huddle-specific field names were used to encourage flexibility and potential re-use._
+
+# Huddle
+
+Creating our own `Huddle` resource would give us the most flexibility, as we could design it specific to our needs.  That said, it does hinder interoperability with other FHIR servers -- either they would need to support our custom resource, or we would need to maintain a separate data store just for huddle data (all other data could still reside in a 3rd party FHIR server).
+
+A custom Huddle resource might look something like this:
+
+| Field          | Card | Type                                             | Value / Description |
+| -------------- | ---- | ------------------------------------------------ | ------------------- |
+| name           | 0..1 | string                                           | _friendly name, e.g., Hennawi Huddle Feb 2, 2016_ |
+| team           | 0..1 | Reference(Group \| Practitioner \| Organization) | _the team participating in the huddle_ |
+| scheduled[x]   | 0..1 | dateTime \| period                               | _the date or period the huddle is scheduled for_   |
+| status         | 1..1 | code                                             | `planned` \| `in progress` \| `completed` \| `canceled` |
+| topic          | 0..* |                                                  | _a topic to discuss, currently always a patient_ |
+| topic.subject  | 1..1 | Reference(Patient)                               | _the patient to discuss_ |
+| topic.reason   | 0..1 | CodeableConcept                                  | _the reason the topic  is in the huddle list_ |
+| topic.source   | 0..1 | Reference(Practitioner | Device)                 | _who added the topic to the list |
+| topic.added    | 0..1 | dateTime                                         | _when the topic was added to the list |
+| topic.reviewed | 0..1 | dateTime                                         | _flag to indicate when the topic was reviewed_ |
