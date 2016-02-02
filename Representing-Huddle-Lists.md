@@ -28,9 +28,25 @@ The following fields exist on Group and would be helpful for representing huddle
 | name               | 0..1 | _friendly name, e.g., Hennawi Huddle Feb 2, 2016_ |
 | quantity           | 0..1 | _count of patients (optional, but may helpful for UI?)_ |
 | member             | 0..* | _represents each member in the list_ |
-| member -> entity   | 1..1 | _reference to patient_ |
-| member -> period   | 0..1 | _could potentially use to indicate huddle date (a little creative)_ |
-| member -> inactive | 0..1 | _could potentially use as flag to indicate the patient has been discussed (also creative)_ |
+| member.entity      | 1..1 | _reference to patient_ |
+| member.period      | 0..1 | _could potentially use to indicate huddle date (a little creative)_ |
+| member.inactive    | 0..1 | _could potentially use as flag to indicate the patient has been discussed (also creative)_ |
+
+This doesn't cover the following requirements: huddle leader, huddle patient reason.  For these, we would need to introduce the following extensions:
+
+| Extends      | Field  | Card | Type                                             | Value / Description |
+| ------------ | ------ | ---- | ------------------------------------------------ | ------------------- |
+| Group        | leader | 0..1 | Reference(Group \| Practitioner \| Organization) | _the group leader_ |
+| Group.member | reason | 0..1 | CodeableConcept                                  | _the reason the entity is a member of the group_ |
+
+We should also consider _not_ using `member.period` for the huddle date or `member.inactive` for the flag.  In this case, we should add the following extensions as well:
+
+| Extends      | Field     | Card | Type               | Value / Description |
+| ------------ | --------- | ---- | ------------------ | ------------------- |
+| Group        | active[x] | 0..1 | DateTime \| Period | _the date or period the group is active_ |
+| Group.member | reviewed  | 0..1 | boolean            | _flag to indicate that the group member has been reviewed_ |
+
+_NOTE: Non-huddle-specific field names were used to encourage flexibility and potential re-use._
 
 # List
 
@@ -39,15 +55,26 @@ According to the FHIR definition,
 
 The following fields exist on List and would be helpful for representing huddles:
 
-| Field              | Card | Value / Description |
-| ------------------ | ---- | ------------------- |
-| title | 0..1 | _friendly name, e.g., Hennawi Huddle Feb 2, 2016_ |
-| code               | 0..1 | _make up our own code to represent huddle lists_ |
-| source | 0..1 | _either IE (as a device) or the practitioner leading the huddle_ |
-| status | 1..1 | `current` _if today or in the future,_ `retired` _if in the past_ |
-| date | 0..1 | _technically the date the list was prepared, but perhaps could be huddle date?_ |
-| mode | 1..1 | `working` _if today or in the future,_ `snapshot` _if in the past?_ |
-| entry             | 0..* | _represents each member in the list_ |
-| entry -> flag | 0..1 | _a code indicating why the patient was added to the list_ |
-| entry -> deleted | 0..1 | _could potentially use as flag to indicate the patient has been discussed, but that might be too far from real intent.  Also would require list mode to be_ `changes`. |
-| entry -> item   | 1..1 | _reference to patient_ |
+| Field         | Card | Value / Description |
+| ------------- | ---- | ------------------- |
+| title         | 0..1 | _friendly name, e.g., Hennawi Huddle Feb 2, 2016_ |
+| code          | 0..1 | _make up our own code to represent huddle lists_ |
+| source        | 0..1 | _either IE (as a device) or the practitioner leading the huddle_ |
+| status        | 1..1 | `current` _if today or in the future,_ `retired` _if in the past_ |
+| date          | 0..1 | _technically the date the list was prepared, but perhaps could be huddle date?_ |
+| mode          | 1..1 | `working` _if today or in the future,_ `snapshot` _if in the past -- but `changes` if we choose to use entry.flag or entry.deleted_ |
+| entry         | 0..* | _represents each member in the list_ |
+| entry.flag    | 0..1 | _a code indicating why the patient was added to the list (requires mode: `changes`)_ |
+| entry.deleted | 0..1 | _could potentially use as flag to indicate the patient has been discussed (requires mode: `changes`)_ |
+| entry.item    | 1..1 | _reference to patient_ |
+
+If we take a liberal interpretation of all of the property definitions in list, it covers the major requirements (although the _source_ cannot be a Group or Organization).  If we take a more conservative approach, we should consider one or all of the following extensions (but beware that some are _very_ close to existing list properties):
+
+| Extends    | Field     | Card | Type                                             | Value / Description |
+| -----------| --------- | ---- | ------------------------------------------------ | ------------------- |
+| List       | active[x] | 0..1 | DateTime \| Period                               | _the date or period the list is active_ |
+| List       | steward   | 0..1 | Reference(Group \| Practitioner \| Organization) | _the steward responsible for the list_ |
+| List.entry | reason    | 0..1 | CodeableConcept                                  | _the reason the entity is in the list_ |
+| List.entry | reviewed  | 0..1 | boolean                                          | _flag to indicate that the list member has been reviewed_ |
+
+_NOTE: Non-huddle-specific field names were used to encourage flexibility and potential re-use._
