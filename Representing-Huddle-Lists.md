@@ -66,14 +66,12 @@ This code system is used in the `Group.code` and contains only a single code at 
 
 This code system is used in the values for the extension http://interventionengine.org/fhir/extension/group/member/reason. It represents reasons why a patient is assigned to the huddle.
 
-| Code               | Description                           |
-|--------------------|---------------------------------------|
-| CARRYOVER          | Carried Over From Last Planned Huddle |
-| MANUAL_ADDITION    | Manually Added                        |
-| RECENT_ADMISSION   | Recent Inpatient Admission            |
-| RECENT_ED_VISIT    | Recent Emergency Department Visit     |
-| RECENT_READMISSION | Recent Inpatient Readmission          |
-| RISK_SCORE         | Risk Score Warrants Discussion        |
+| Code               | Description                                           |
+|--------------------|-------------------------------------------------------|
+| CARRYOVER          | Carried Over From Last Planned Huddle                 |
+| MANUAL_ADDITION    | Manually Added (but may contain more detailed text)   |
+| RECENT_ENCOUNTER   | Recent Encounter (but may contain more detailed text) |
+| RISK_SCORE         | Risk Score Warrants Discussion                        |
 
 Example
 -------
@@ -111,9 +109,9 @@ The following is an example JSON representation of a huddle:
       "valueCodeableConcept": {
         "coding": [{
           "system": "http://interventionengine.org/fhir/cs/huddle-member-reason",
-          "code": "RECENT_ADMISSION"
+          "code": "RECENT_ENCOUNTER"
         }],
-        "text": "Recent Inpatient Admission"
+        "text": "Inpatient Admission"
       }
     },{
       "url": "http://interventionengine.org/fhir/extension/group/member/reviewed",
@@ -147,7 +145,7 @@ The following is an example JSON representation of a huddle:
           "system": "http://interventionengine.org/fhir/cs/huddle-member-reason",
           "code": "MANUAL_ADDITION"
         }],
-        "text": "Manually Added"
+        "text": "Manually Added - Upcoming Appointment"
       }
     },{
       "url": "http://interventionengine.org/fhir/extension/group/member/reviewed",
@@ -162,9 +160,9 @@ The following is an example JSON representation of a huddle:
       "valueCodeableConcept": {
         "coding": [{
           "system": "http://interventionengine.org/fhir/cs/huddle-member-reason",
-          "code": "RECENT_ED_VISIT"
+          "code": "RECENT_ENCOUNTER"
         }],
-        "text": "Recent Emergency Department Visit"
+        "text": "ER Visit"
       }
     }],
     "entity": {
@@ -176,9 +174,9 @@ The following is an example JSON representation of a huddle:
       "valueCodeableConcept": {
         "coding": [{
           "system": "http://interventionengine.org/fhir/cs/huddle-member-reason",
-          "code": "RECENT_READMISSION"
+          "code": "RECENT_ENCOUNTER"
         }],
-        "text": "Recent Inpatient Readmission"
+        "text": "Inpatient Readmission"
       }
     }],
     "entity": {
