@@ -1,65 +1,71 @@
 ### Patients Page
 
-GET /Patient
+#### GET /Patient
 
-####Search Params
+#####Search Params
 - name
 - _count
 - _offset
 
-####Sort Params
+#####Sort Params
 - name, birthdate, gender
 
-####Rev Include
+#####Rev Include
   -Risk Assessment:subject
 
-####Custom
+#####Custom
 - _query=group
   - groupId
     - For AND Operation multiple groupId params are sent
     - For OR Operation groupId param is a comma delimited value in a single groupId
 
+#### GET /Group
 
+##### Custom
+  - actual
+    - Returns only huddles if true, returns non huddles if false
+
+---
 ### Patient Page
 
-GET /Patient
+#### GET /Patient
 
-####Search Params
+#####Search Params
 - _id 
 
-####Sort Params
+#####Sort Params
 
 NONE
 
-#### Rev Include
+##### Rev Include
 - Encounter:patient
 - Medication Statement:patient
 - Condition:patient
 - Risk Assessment:subject
 
-####Custom
+#####Custom
 
 NONE
 
-GET /RiskAssessment
+#### GET /RiskAssessment
 
-####Search Params
+#####Search Params
   - method
   - tags
   - subject
   - _count
 
-GET /Group
+#### GET /Group
 
-####Custom
+#####Custom
   -actual
-    - returns only huddles if true. 
+    - Returns only huddles if true, returns non huddles if false
 
-
+---
 ### Filter Builder
 
 InstaCount is entirely custom. It could be replicated to an extent with some of the features in DSTU3 
 
-POST /Group
+#### POST /Group
 
 It expects this to create a Group that will apply the filter criteria and find patients meeting them. 
