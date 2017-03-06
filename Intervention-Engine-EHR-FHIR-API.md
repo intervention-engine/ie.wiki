@@ -2,58 +2,58 @@
 
 GET /Patient
 
-  Search Params
-  - name
-  - _count
-  - _offset
+####Search Params
+- name
+- _count
+- _offset
 
-  Sort Params
-  - name, birthdate, gender
+####Sort Params
+- name, birthdate, gender
 
-  Rev Include
-    -Risk Assessment:subject
+####Rev Include
+  -Risk Assessment:subject
 
-  Custom
-  - _query=group
-    - groupId
-      - For AND Operation multiple groupId params are sent
-      - For OR Operation groupId param is a comma delimited value in a single groupId
+####Custom
+- _query=group
+  - groupId
+    - For AND Operation multiple groupId params are sent
+    - For OR Operation groupId param is a comma delimited value in a single groupId
 
 
 ### Patient Page
 
 GET /Patient
 
-  Search Params
-  - _id 
+####Search Params
+- _id 
 
-  Sort Params
+####Sort Params
 
-  NONE
+NONE
 
-  Rev Include
-  - Encounter:patient
-  - Medication Statement:patient
-  - Condition:patient
-  - Risk Assessment:subject
+#### Rev Include
+- Encounter:patient
+- Medication Statement:patient
+- Condition:patient
+- Risk Assessment:subject
 
-  Custom
+####Custom
 
-  NONE
+NONE
 
 GET /RiskAssessment
 
-  Search Params
-    - method
-    - tags
-    - subject
-    - _count
+####Search Params
+  - method
+  - tags
+  - subject
+  - _count
 
 GET /Group
 
-  Custom
-    -actual
-      - returns only huddles if true. 
+####Custom
+  -actual
+    - returns only huddles if true. 
 
 
 ### Filter Builder
