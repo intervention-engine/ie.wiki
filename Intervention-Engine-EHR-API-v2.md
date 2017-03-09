@@ -13,6 +13,7 @@ Patient Sort By:
 - Birthday
 - Gender
 
-Filter Builder/Instacount?
-How to include Patient Clinical information?
-Initial Patient Load?
+Open Questions
+- Filter Builder/Instacount?
+- How to include Patient Clinical information?
+- Initial Patient Load?
