@@ -2,16 +2,17 @@
 
 - Include Risk Assessments inline with Patient Data or lookup by Patient ID?
 
-Patient Look Up
+Patient Look Up By:
 - Name
 - Pagination
 - Care Team
 - Huddle
 
-Patient Sort
+Patient Sort By:
 - Name
 - Birthday
 - Gender
 
 Filter Builder/Instacount?
 How to include Patient Clinical information?
+Initial Patient Load?
